@@ -6,8 +6,8 @@ import type {
   ProfitAndLossLine,
   ProfitAndLossReport,
   TrialBalanceRow,
-} from '../types/fico';
-import { formatINR, getTodayISO, round2 } from './format';
+} from '../types/fico.js';
+import { formatINR, getTodayISO, round2 } from './format.js';
 
 /**
  * Helper to compute net debit/credit split from raw debit and credit sums.

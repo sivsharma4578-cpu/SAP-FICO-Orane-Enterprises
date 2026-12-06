@@ -1,6 +1,6 @@
-import type { RealCompanyFinancials } from '../types/fico.ts';
-import { round2 } from '../utils/format.ts';
-import { fetchRealCompanyFinancials as fetchViaGeminiGrounding } from './geminiService.ts';
+import type { RealCompanyFinancials } from '../types/fico.js';
+import { round2 } from '../utils/format.js';
+import { fetchRealCompanyFinancials as fetchViaGeminiGrounding } from './geminiService.js';
 
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';

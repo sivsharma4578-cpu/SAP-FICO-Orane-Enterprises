@@ -21,9 +21,9 @@ import type {
   Vendor,
   VendorInvoice,
   VendorPayment,
-} from '../types/fico';
-import { computeGstBreakdown, formatINR, getTodayISO, round2 } from '../utils/format';
-import { computeAccountBalances } from '../utils/reportsEngine';
+} from '../types/fico.js';
+import { computeGstBreakdown, formatINR, getTodayISO, round2 } from '../utils/format.js';
+import { computeAccountBalances } from '../utils/reportsEngine.js';
 
 export class AccountingValidationError extends Error {
   public readonly statusCode: number;

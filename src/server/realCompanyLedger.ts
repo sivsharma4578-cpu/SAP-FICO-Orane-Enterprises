@@ -1,5 +1,5 @@
-import type { AccountingDatabase, RealCompanyFinancials, UserRole } from '../types/fico.ts';
-import { round2 } from '../utils/format.ts';
+import type { AccountingDatabase, RealCompanyFinancials, UserRole } from '../types/fico.js';
+import { round2 } from '../utils/format.js';
 import {
   createCostCentre,
   createCustomer,
@@ -11,8 +11,8 @@ import {
   recordCustomerReceipt,
   recordVendorPayment,
   refreshAllInvoiceStatuses,
-} from './accountingEngine.ts';
-import { buildSeedDatabase } from './seedData.ts';
+} from './accountingEngine.js';
+import { buildSeedDatabase } from './seedData.js';
 
 /**
  * Constructs a 100% double-entry balanced SAP FICO AccountingDatabase modeled directly on

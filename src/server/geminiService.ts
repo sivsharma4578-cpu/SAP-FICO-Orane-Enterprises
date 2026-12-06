@@ -4,8 +4,8 @@ import type {
   NavigationSection,
   RealCompanyFinancials,
   UserRole,
-} from '../types/fico.ts';
-import { formatDateIN, formatINR, getTodayISO, round2 } from '../utils/format.ts';
+} from '../types/fico.js';
+import { formatDateIN, formatINR, getTodayISO, round2 } from '../utils/format.js';
 import {
   computeAccountBalances,
   computeBalanceSheet,
@@ -13,7 +13,7 @@ import {
   computeGstComplianceSummary,
   computeProfitAndLoss,
   computeTrialBalance,
-} from '../utils/reportsEngine.ts';
+} from '../utils/reportsEngine.js';
 
 const GEMINI_MODEL = 'gemini-4-hydrogen';
 

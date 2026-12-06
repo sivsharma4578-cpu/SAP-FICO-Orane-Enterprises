@@ -1,4 +1,4 @@
-import type { AccountingDatabase, GLAccount } from '../types/fico';
+import type { AccountingDatabase, GLAccount } from '../types/fico.js';
 import {
   createCostCentre,
   createCustomer,
@@ -11,7 +11,7 @@ import {
   recordGstSettlement,
   recordVendorPayment,
   refreshAllInvoiceStatuses,
-} from './accountingEngine';
+} from './accountingEngine.js';
 
 const INITIAL_ACCOUNTS: GLAccount[] = [
   // Assets (1000-1999)

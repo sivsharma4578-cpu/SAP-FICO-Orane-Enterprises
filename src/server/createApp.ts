@@ -22,7 +22,7 @@ import {
   updateDraftJournalEntry,
   updateGLAccountStatus,
   updateVendor,
-} from './accountingEngine.ts';
+} from './accountingEngine.js';
 import {
   analyzeModuleDeepDive,
   draftCollectionReminder,
@@ -32,14 +32,14 @@ import {
   runEnterpriseHealthScan,
   runFinancialCopilot,
   suggestAiFormFill,
-} from './geminiService.ts';
-import type { SmartFillFormType } from './geminiService.ts';
-import { buildRealCompanyDatabase } from './realCompanyLedger.ts';
-import { fetchLiveCompanyFinancials } from './realMarketDataService.ts';
-import { buildSeedDatabase } from './seedData.ts';
-import type { AccountingDatabase, RealCompanyFinancials, UserRole } from '../types/fico.ts';
-import { USER_ROLES } from '../types/fico.ts';
-import { computeAccountBalances } from '../utils/reportsEngine.ts';
+} from './geminiService.js';
+import type { SmartFillFormType } from './geminiService.js';
+import { buildRealCompanyDatabase } from './realCompanyLedger.js';
+import { fetchLiveCompanyFinancials } from './realMarketDataService.js';
+import { buildSeedDatabase } from './seedData.js';
+import type { AccountingDatabase, RealCompanyFinancials, UserRole } from '../types/fico.js';
+import { USER_ROLES } from '../types/fico.js';
+import { computeAccountBalances } from '../utils/reportsEngine.js';
 
 function resolveWritableDataDir(): string {
   const configuredDir = process.env.FICO_DATA_DIR?.trim();
@@ -836,6 +836,19 @@ export function createFicoApp(): express.Express {
       error: `API endpoint not found: ${req.method} ${req.path}`,
     });
   });
+
+  // Final Express error handler guarantees JSON error payloads instead of plain-text/HTML 500s
+  app.use(
+    (
+      err: unknown,
+      _req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction
+    ) => {
+      if (res.headersSent) return;
+      handleRouteError(res, err);
+    }
+  );
 
   return app;
 }
