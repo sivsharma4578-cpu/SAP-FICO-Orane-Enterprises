@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Public Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-fiori-canvas: #F4F6F9;
+  --color-fiori-surface: #FFFFFF;
+  --color-fiori-border: #DDE2E8;
+  --color-fiori-border-subtle: #EDF1F5;
+  --color-fiori-ink: #152232;
+  --color-fiori-muted: #5A6B7C;
+  --color-fiori-blue: #006CE0;
+  --color-fiori-blue-hover: #0058B8;
+  --color-fiori-blue-soft: #EBF4FF;
+  --color-fiori-positive: #107E3E;
+  --color-fiori-critical: #D97706;
+  --color-fiori-negative: #C81E1E;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-fiori-canvas);
+    color: var(--color-fiori-ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  table {
+    font-size: 11px !important;
+    border-collapse: collapse !important;
+  }
+}

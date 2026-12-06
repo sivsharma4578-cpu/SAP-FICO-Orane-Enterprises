@@ -1,0 +1,6 @@
+{
+  "name": "SAP FICO – Intelligent Financial Management System",
+  "description": "Enterprise financial management prototype inspired by SAP S/4HANA FICO for Orane Enterprises, featuring General Ledger, Accounts Payable, Accounts Receivable, Cost Centre Accounting, and dynamic financial reporting in INR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
