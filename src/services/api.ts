@@ -8,22 +8,101 @@ export interface ApiResponse<T = Record<string, unknown>> {
   [key: string]: unknown;
 }
 
-async function request<T>(url: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  });
-  const payload = await res.json().catch(() => ({
-    ok: false,
-    error: `HTTP ${res.status}: Unable to parse server response.`,
-  }));
-  if (!res.ok || payload.ok === false) {
-    throw new Error(payload.error || `Request failed with status ${res.status}`);
+/**
+ * Resolves the optional external backend API origin configured via VITE_API_BASE_URL.
+ * - When omitted (default), API requests use same-origin relative `/api/*` routes
+ *   (served by Express locally / in Cloud Run, or by `/api/index.ts` on Vercel).
+ * - When set (e.g. `https://your-backend.onrender.com`), strips trailing slashes
+ *   and any duplicate trailing `/api` suffix so endpoints always resolve cleanly.
+ */
+export function getApiBaseUrl(): string {
+  const raw = (import.meta.env.VITE_API_BASE_URL ?? '').trim();
+  if (!raw) return '';
+
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return '';
+    }
+    const normalizedPath = parsed.pathname.replace(/\/+$/, '').replace(/\/api$/i, '');
+    return `${parsed.origin}${normalizedPath}`;
+  } catch {
+    return '';
   }
+}
+
+export function resolveApiUrl(endpoint: string): string {
+  const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const baseUrl = getApiBaseUrl();
+  return baseUrl ? `${baseUrl}${normalizedEndpoint}` : normalizedEndpoint;
+}
+
+async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
+  const method = (options?.method || 'GET').toUpperCase();
+  const targetUrl = resolveApiUrl(endpoint);
+
+  let res: Response;
+  try {
+    res = await fetch(targetUrl, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options?.headers || {}),
+      },
+    });
+  } catch (networkErr) {
+    const detail = networkErr instanceof Error ? networkErr.message : 'Network error';
+    throw new Error(
+      `Network error reaching ${method} ${targetUrl} (${detail}). Confirm the accounting backend is running, CORS allows this origin, and VITE_API_BASE_URL is configured correctly.`
+    );
+  }
+
+  const rawText = await res.text();
+  const contentType = res.headers.get('content-type') || '';
+  let payload: Record<string, unknown> | null = null;
+
+  if (rawText.trim()) {
+    try {
+      payload = JSON.parse(rawText) as Record<string, unknown>;
+    } catch {
+      payload = null;
+    }
+  }
+
+  if (!payload) {
+    if (res.status === 404) {
+      throw new Error(
+        `HTTP 404 on ${method} ${targetUrl}: Accounting API route was not found (received non-JSON ${contentType || 'response'}). Ensure Vercel Serverless API (/api) is deployed or set VITE_API_BASE_URL to your hosted Express backend.`
+      );
+    }
+    throw new Error(
+      `HTTP ${res.status} on ${method} ${targetUrl}: Server returned an unreadable ${contentType || 'non-JSON'} response.`
+    );
+  }
+
+  if (!res.ok || payload.ok === false) {
+    const serverError =
+      typeof payload.error === 'string' && payload.error.trim()
+        ? payload.error.trim()
+        : `Request failed with HTTP ${res.status} on ${method} ${targetUrl}`;
+    throw new Error(serverError);
+  }
+
   return payload as T;
 }
 
 export const ficoApi = {
+  getHealth: () =>
+    request<{
+      ok: true;
+      service: string;
+      companyCode: string;
+      companyName: string;
+      runtime: string;
+      storageMode: string;
+      timestamp: string;
+    }>('/api/health'),
+
   getState: () => request<{ ok: true; data: AccountingDatabase }>('/api/state'),
 
   resetDemoData: () =>

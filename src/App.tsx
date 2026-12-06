@@ -18,6 +18,7 @@ import { GstComplianceView } from './components/modules/GstComplianceView';
 import { SettingsView } from './components/modules/SettingsView';
 import { TransactionHistoryView } from './components/modules/TransactionHistoryView';
 import { FicoProvider, useFico } from './context/FicoContext';
+import { resolveApiUrl } from './services/api';
 
 function FicoWorkspace() {
   const { db, loading, error, activeSection, refreshState } = useFico();
@@ -45,7 +46,10 @@ function FicoWorkspace() {
           <h2 className="text-base font-semibold text-[#1D2D3E]">
             Unable to Connect to Accounting Engine
           </h2>
-          <p className="text-xs text-[#556B82] mt-2">{error}</p>
+          <p className="text-xs text-[#556B82] mt-2 leading-relaxed">{error}</p>
+          <p className="text-[11px] font-mono text-[#6A7B8D] mt-2 break-all">
+            Target endpoint: {resolveApiUrl('/api/state')}
+          </p>
           <button
             type="button"
             onClick={() => void refreshState()}
